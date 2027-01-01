@@ -96,7 +96,7 @@ window.claude={use:async n=>n==='room'&&DB?{join}:null};
 #goal svg{width:50px;height:50px}#goal text{font:15px Jua,sans-serif;text-anchor:middle;fill:currentColor}
 #join{min-height:36px;font-size:16px;background:var(--coral);color:#2b0700}
 #rec{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start;scrollbar-width:none}#rec button{flex:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#crew{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:safe center;scrollbar-width:none}#crew span{flex:none}#say{pointer-events:none}#goal span{white-space:normal}#crew:empty,#now:empty{display:none}#crew span{background:#031a3099;border-radius:16px;padding:4px 13px;font-size:15px;font-variant-numeric:tabular-nums}.idle #crew{display:none}#now{text-align:center;overflow-wrap:anywhere}#hey button{background:#ffffff1f}
+#crew{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:safe center;scrollbar-width:none}#crew span{flex:none}#say{pointer-events:none}#goal span{white-space:normal}#crew:empty,#now:empty{display:none}#crew span{background:#031a3099;border-radius:16px;padding:4px 13px;font-size:15px;font-variant-numeric:tabular-nums}#crew small{display:block;font-size:14px;color:#ffe08a;text-align:center}@media(max-height:760px){.idle #crew{display:none}#crew small{display:inline;margin-left:7px}}#now{text-align:center;overflow-wrap:anywhere}#hey button{background:#ffffff1f}
 .idle #say,.break #say{top:352px}
 .chips .on{background:var(--foam);color:var(--ink)}
 #gr{display:flex;gap:8px;width:min(360px,100%)}#gr .go{flex:none;padding:0 20px;font-size:19px;min-height:52px}#subj{flex:1;height:52px;border:0;border-radius:24px;padding:0 20px;font:16px "IBM Plex Sans KR",sans-serif;text-align:center;background:var(--foam);color:var(--ink)}#subj::placeholder{color:#3d6470}
@@ -176,6 +176,7 @@ nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stro
 #box h3{font-size:26px}#box button{background:var(--ink)}#box .go{background:var(--coral);min-height:52px;font-size:19px}#box .lt{background:#cfe8e6;color:var(--ink)}#box button:focus-visible,#box input:focus-visible{outline-color:#0b6f86}
 #box input{width:100%;height:50px;border:2px solid #7fb5b8;border-radius:14px;background:#fff;color:var(--ink);padding:0 14px;font:16px "IBM Plex Sans KR",sans-serif}#box .f{display:flex;gap:8px;align-items:center}#box .f>*{flex:1}#box .f .x{flex:none}#box .f .w{overflow-wrap:anywhere}
 #box .st{display:flex;align-items:center;justify-content:space-between}#box .st b{font:34px Jua,sans-serif}#box .st button{width:52px;height:52px;padding:0;font-size:28px;border-radius:26px}
+#rl .rk{display:grid;grid-template-columns:1fr auto;gap:3px 12px}#rl .rk span{overflow-wrap:anywhere}#rl .rk i{grid-column:1/-1;height:10px;border-radius:5px;min-width:4px}
 #code{font-size:52px;text-align:center;letter-spacing:.12em;line-height:1.1}#err{color:#a81f14}#err:empty{display:none}
 </style>
 <div id="dlg" role="dialog" aria-modal="true" aria-label="설정" hidden><div id="box"></div></div>
@@ -261,9 +262,11 @@ const mates=()=>{if(!RM)return[];try{return RM.peers().filter(p=>!p.isMe&&p.kind
 const stat=m=>m.st==='run'?mmss(Math.max(0,m.end-Date.now())):m.st==='pause'?'멈춤':m.st==='break'?'쉬는 중':'대기 중';
 function crewSub(){const ms=mates().slice(0,5);$('sub').innerHTML=ship(S.q,1,ms);$('sub').style.width=ms.length>2?`min(${Math.round(165*(240+(ms.length-2)*42)/240)}px,62vw)`:'';
   $('room').textContent=RM?`방 ${code.toUpperCase()}, ${mates().length+1}명`:'같이 타기'}
-function pub(x){if(!RM)return;const v={n:nick,p:S.q.pil,st:S.mode,end:S.mode==='run'||S.mode==='break'?S.end:0,m:sumDay(dayKey(Date.now())),...x},j=JSON.stringify(v);if(j===sent)return;sent=j;RM.presence(v).catch(()=>{sent=''})}
+const myMin=()=>sumDay(dayKey(Date.now()))+(S.mode==='run'||S.mode==='pause'?Math.max(0,Math.floor((S.dur*6e4-left())/6e4)):0);
+function pub(x){if(!RM)return;const v={n:nick,p:S.q.pil,st:S.mode,end:S.mode==='run'||S.mode==='break'?S.end:0,m:myMin(),...x},j=JSON.stringify(v);if(j===sent)return;sent=j;RM.presence(v).catch(()=>{sent=''})}
 const target=()=>S.mode==='idle'?mates().filter(m=>m.st==='run'&&m.end-Date.now()>=306e3).sort((a,b)=>b.end-a.end)[0]:null;
-function crewTick(){const ms=mates(),h=ms.map(m=>`<span>${esc(m.n)} ${stat(m)}</span>`).join('');if($('crew').innerHTML!==h)$('crew').innerHTML=h;
+let pmin=-1;
+function crewTick(){const nowM=myMin();if(nowM!==pmin){pmin=nowM;pub();if(view==='room'&&RM)roomList()}const ms=mates(),h=ms.length?[{n:'나',m:myMin(),me:1},...ms].map(m=>`<span>${esc(m.n)}${m.me?'':' '+stat(m)}<small>오늘 ${hm(m.m)}</small></span>`).join(''):'';if($('crew').innerHTML!==h)$('crew').innerHTML=h;
   const t=target();$('join').hidden=!t;$('line').hidden=!!t;if(t)$('join').textContent=`${t.n} 따라 타기 ${stat(t)}`}
 function heard(){const ms=mates(),now=new Map(ms.map(m=>[m.id,m]));let ch=seen.size!==now.size;
   for(const m of ms){const o=seen.get(m.id);if(!o){say(m.n+' 탑승!');ch=true;continue}
@@ -276,7 +279,8 @@ async function enter(c){
   try{const r=await rm.join('dive-'+c);RM=r;code=c;sent='';seen=new Map();ls.s('dive-room',{code:c,nick});pub();const bye=()=>{if(RM===r){RM=null;rmErr='방 연결이 끊겼어요. 다시 들어가 주세요';crewSub();if(view==='room')roomBox()}};r.onPeers(heard,bye)}
   catch(e){rmErr=e?.code==='limit_reached'?'지금은 방이 꽉 찼어요. 잠시 뒤에 다시 해 주세요':e?.code==='upstream_error'?'연결이 잠깐 안 돼요. 다시 눌러 주세요':'친구 방에 들어갈 수 없어요. 잠시 뒤에 다시 해 주세요'}
   wait=false;crewSub();if(view==='room')roomBox()}
-const roomList=()=>{const el=$('rl');if(!el)return;const ms=mates();el.innerHTML=`<div class="f"><span class="w"><b>${esc(nick)}</b> (나)</span><span class="x">오늘 ${hm(sumDay(dayKey(Date.now())))}</span></div>`+ms.map(m=>`<div class="f"><span class="w"><b>${esc(m.n)}</b> ${stat(m)}</span><span class="x">오늘 ${hm(m.m)}</span></div>`).join('')+(ms.length?'':'<p>아직 혼자예요. 친구에게 코드를 알려 주세요.</p>')};
+const roomList=()=>{const el=$('rl');if(!el)return;const ms=mates(),l=[{n:nick,m:myMin(),me:1},...ms].sort((a,b)=>b.m-a.m),mx=Math.max(1,l[0].m);
+  el.innerHTML='<p>오늘 공부한 시간</p>'+l.map(m=>`<div class="rk"><span><b>${esc(m.n)}</b> ${m.me?'(나)':stat(m)}</span><b>${hm(m.m)}</b><i style="width:${m.m/mx*100}%;background:${m.me?'#ff6f59':'#3ba3b0'}"></i></div>`).join('')+(ms.length?'':'<p>아직 혼자예요. 친구에게 코드를 알려 주세요.</p>')};
 function roomBox(){
   if(RM){dlg(`<h3>같이 타는 중</h3><p id="code" class="j">${esc(code.toUpperCase())}</p><div id="rl" style="display:grid;gap:8px"></div><div class="f"><button class="go" data-a="copy">코드 복사</button><button class="lt" data-a="leave">내리기</button></div><button class="lt" data-a="shut">닫기</button>`);roomList();return}
   dlg(`<h3>친구랑 같이 타기</h3><p>방 코드가 같으면 한 잠수함에 타요. 같이 타면 친구 한 명마다 10코인을 더 받아요.</p><input id="rn" maxlength="8" placeholder="내 별명" aria-label="내 별명" value="${esc(nick)}"><div class="f"><input id="rc" maxlength="4" placeholder="방 코드 4자리" aria-label="방 코드" autocapitalize="characters" autocomplete="off"><button class="x" data-a="enter" ${rm&&!wait?'':'disabled'}>들어가기</button></div><p id="err" role="alert">${esc(rmErr||(rm?'':'친구 방 서버가 아직 연결되지 않았어요.'))}</p><button class="go" data-a="make" ${rm&&!wait?'':'disabled'}>${wait?'연결하는 중':'새 방 만들기'}</button><button class="lt" data-a="shut">닫기</button>`)}
