@@ -24,7 +24,7 @@ body{display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0
 {
 // 친구 방 서버: Firebase Realtime Database 주소 (비밀번호가 아니라 공개돼도 되는 주소)
 const DB='https://immersive-submarine-default-rtdb.asia-southeast1.firebasedatabase.app';
-const id=()=>{const n='u'+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>(x%36).toString(36)).join('');try{return sessionStorage.me??=n}catch{return n}};
+const id=()=>{const n='u'+Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>(x%36).toString(36)).join('');try{const o=localStorage.getItem('dive-me');if(/^u[a-z0-9]{8}$/.test(o||''))return o;localStorage.setItem('dive-me',n)}catch{}return n};
 const join=name=>new Promise((ok,no)=>{
   const me=id(),url=`${DB}/rooms/${name.replace('dive-','')}`,hs=[];let all={},mine={},off=0,up=false,es=new EventSource(url+'.json'),beat=0;
   // 1분 넘게 소식이 없으면 내린 것으로 본다. 잠수 중이면 화면이 꺼져 있어도 끝날 때까지 태워 둔다
