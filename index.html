@@ -699,14 +699,16 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 <script>
 {
 // 새 버전 확인: 사이트에 올라온 파일의 VER가 더 크면 업데이트 버튼을 보여 준다. 잠수 중에는 기다린다
-const VER=20270102003413,url=location.origin+location.pathname;let last=0,newer=false,later=false;
+const VER=20270102003931,url=location.origin+location.pathname;let last=0,newer=false,later=false,top=0;
+// 방금 받았는데도 예전 화면이면 저장된 사본 때문이다: 10분 동안은 다시 묻지 않는다
+const tried=()=>{try{const[v,t]=JSON.parse(localStorage.getItem('dive-upd')||'[]');return v>=top&&Date.now()-t<6e5}catch{return false}};
 const busy=()=>{try{return ['run','pause'].includes(JSON.parse(localStorage.getItem('dive-run'))?.mode)}catch{return false}};
-const draw=()=>{const on=newer&&!later&&!busy(),el=document.getElementById('upd');if(!on){el?.remove();return}if(el)return;
+const draw=()=>{const on=newer&&!later&&!busy()&&!tried(),el=document.getElementById('upd');if(!on){el?.remove();return}if(el)return;
   const d=document.createElement('div');d.id='upd';d.innerHTML='<span>새 버전이 나왔어요</span><button>업데이트</button><button class="no">나중에</button>';
   const[b,n]=d.querySelectorAll('button');n.onclick=()=>{later=true;draw()};
-  b.onclick=async()=>{b.disabled=true;b.textContent='받는 중';try{await(await fetch(url,{cache:'reload'})).text()}catch{}location.replace(url)};
+  b.onclick=async()=>{b.disabled=true;b.textContent='받는 중';try{localStorage.setItem('dive-upd',JSON.stringify([top,Date.now()]))}catch{}try{await(await fetch(url,{cache:'reload'})).text()}catch{}location.replace(url+'?v='+top)};
   document.getElementById('nav').before(d)};
-const check=async()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();try{const r=await fetch(url,{cache:'no-store'});if(r.ok)newer=Number((await r.text()).match(/const VER=(\d+)/)?.[1]||0)>VER}catch{}draw()};
+const check=async()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();try{const r=await fetch(url,{cache:'no-store'});if(r.ok){top=Number((await r.text()).match(/const VER=(\d+)/)?.[1]||0);newer=top>VER}}catch{}draw()};
 setTimeout(check,1500);setInterval(()=>{draw();if(Date.now()-last>6e5)check()},5e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){later=false;check()}});
 }
