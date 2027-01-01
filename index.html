@@ -96,7 +96,7 @@ window.claude={use:async n=>n==='room'&&DB?{join}:null};
 #goal svg{width:50px;height:50px}#goal text{font:15px Jua,sans-serif;text-anchor:middle;fill:currentColor}
 #join{min-height:36px;font-size:16px;background:var(--coral);color:#2b0700}
 #rec{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:flex-start;scrollbar-width:none}#rec button{flex:none;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#crew{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:safe center;scrollbar-width:none}#crew span{flex:none}#say{pointer-events:none}#goal span{white-space:normal}#crew:empty,#now:empty{display:none}#crew span{background:#031a3099;border-radius:16px;padding:4px 13px;font-size:15px;font-variant-numeric:tabular-nums}#crew small{display:block;font-size:14px;color:#ffe08a;text-align:center}@media(max-height:760px){.idle #crew{display:none}#crew small{display:inline;margin-left:7px}}#now{text-align:center;overflow-wrap:anywhere}#hey button{background:#ffffff1f}
+#crew{flex-wrap:nowrap;overflow-x:auto;max-width:100%;justify-content:safe center;scrollbar-width:none}#crew span{flex:none}#say{pointer-events:none}#goal span{white-space:normal}#rec .rc{flex:none;display:flex;border-radius:22px;background:#ffffff2b}#rec .rc.on{background:var(--foam);color:var(--ink)}#rec .rc button{background:none;color:inherit;padding-right:4px}#rec .rc button+button{width:40px;padding:0 6px 0 0;font-size:20px;opacity:.85}#crew:empty,#now:empty{display:none}#crew span{background:#031a3099;border-radius:16px;padding:4px 13px;font-size:15px;font-variant-numeric:tabular-nums}#crew small{display:block;font-size:14px;color:#ffe08a;text-align:center}@media(max-height:760px){.idle #crew{display:none}#crew small{display:inline;margin-left:7px}}#now{text-align:center;overflow-wrap:anywhere}#hey button{background:#ffffff1f}
 .idle #say,.break #say{top:352px}
 .chips .on{background:var(--foam);color:var(--ink)}
 #gr{display:flex;gap:8px;width:min(360px,100%)}#gr .go{flex:none;padding:0 20px;font-size:19px;min-height:52px}#subj{flex:1;height:52px;border:0;border-radius:24px;padding:0 20px;font:16px "IBM Plex Sans KR",sans-serif;text-align:center;background:var(--foam);color:var(--ink)}#subj::placeholder{color:#3d6470}
@@ -396,8 +396,8 @@ function draw(){
   const dn=S.mode==='break'&&S.long?4:S.rd;$('toms').hidden=!S.pomo;$('toms').setAttribute('aria-label',`뽀모도로 4번 중 ${dn}번 완료`);$('toms').innerHTML=[0,1,2,3].map(i=>`<svg viewBox="0 0 28 28" class="${i<dn?'':i===dn&&un?'no now':'no'}"><path d="M14 8q12-3 12 7 0 11-12 11T2 15Q2 5 14 8z" fill="#ff5340"/><path d="M14 9q-5 4-8 0 4-1 5-3-2-2-3-4 4 0 6 3 2-3 6-3-1 2-3 4 1 2 5 3-3 4-8 0z" fill="#3f9a56"/></svg>`).join('');
   $('start').textContent=S.pomo?`${S.rd+1}번째 잠수`:'잠수 시작';$('skip').textContent=S.pomo&&!S.long?'바로 다음 잠수':'휴식 끝내기';$('stop').hidden=!S.pomo||S.long;
   if(S.todo&&(!todo(S.todo)||id&&todo(S.todo).dd))S.todo='';
-  const td=open2(),rec=[...new Set(logs().map(r=>r.s).filter(Boolean))].filter(s=>!td.some(r=>(r.s||r.x)===s)).slice(0,3);
-  $('rec').innerHTML=td.map(r=>`<button data-t="${esc(r.id)}" class="${r.id===S.todo?'on':''}">${esc((r.s?r.s+' ':'')+r.x)}</button>`).join('')+rec.map(s=>`<button data-s="${esc(s)}" class="${s===S.sub&&!S.todo?'on':''}">${esc(s)}</button>`).join('')+'<button data-go="tt">+ 할 일</button>';
+  const td=open2(),gone2=s=>{const h=Math.max(0,...kind('_hide').filter(r=>r.x===s).map(r=>r.t));return h&&!logs().some(r=>r.s===s&&r.t>h)},rec=[...new Set(logs().sort((a,b)=>b.t-a.t).map(r=>r.s).filter(Boolean))].filter(s=>!td.some(r=>(r.s||r.x)===s)&&!gone2(s)).slice(0,3);
+  $('rec').innerHTML=td.map(r=>`<button data-t="${esc(r.id)}" class="${r.id===S.todo?'on':''}">${esc((r.s?r.s+' ':'')+r.x)}</button>`).join('')+rec.map(s=>`<span class="rc ${s===S.sub&&!S.todo?'on':''}"><button data-s="${esc(s)}">${esc(s)}</button><button data-hs="${esc(s)}" aria-label="${esc(s)} 없애기">×</button></span>`).join('')+'<button data-go="tt">+ 할 일</button>';
   const cur=todo(S.todo);$('now').textContent=un?(cur?(cur.s?cur.s+', ':'')+cur.x:S.sub):'';$('hey').hidden=!(un&&mates().length);corners();pub();
   if($('subj').value!==S.sub)$('subj').value=S.sub;tick()}
 const day=i=>{const d=new Date(Date.now()-DS);d.setHours(12,0,0,0);d.setDate(d.getDate()-i);return d};
@@ -474,7 +474,7 @@ el.onpointermove=e=>{if(raw==null)return;const m=at(e).m;let d=m-last;if(d>30)d-
 el.onpointerup=el.onpointercancel=()=>{raw=null;el.classList.remove('drag')}}
 $('minus').onclick=()=>dur(S.dur-5);$('plus').onclick=()=>dur(S.dur+5);
 $('pre').onclick=e=>{const{m,r}=e.target.dataset;if(r){S.pomo=!S.pomo;save();draw()}else if(m)dur(+m)};
-$('rec').onclick=e=>{const{s,t,go}=e.target.dataset;if(go){back=0;show(go);$('tx').focus();return}if(t){if(S.todo===t){S.todo='';S.sub=''}else choose(todo(t));save();draw()}else if(s!=null){S.sub=s;S.todo='';save();draw()}};
+$('rec').onclick=e=>{const{s,t,go,hs}=e.target.dataset;if(hs!=null){put({id:'hide-'+Date.now(),k:'_hide',x:hs});if(S.sub===hs&&!S.todo)S.sub='';save();draw();return}if(go){back=0;show(go);$('tx').focus();return}if(t){if(S.todo===t){S.todo='';S.sub=''}else choose(todo(t));save();draw()}else if(s!=null){S.sub=s;S.todo='';save();draw()}};
 $('subj').oninput=e=>{S.sub=e.target.value;if(S.todo){S.todo='';$('rec').querySelector('.on')?.classList.remove('on')}save()};
 $('tf').onsubmit=e=>{e.preventDefault();const x=$('tx').value.trim();if(!x){$('tx').focus();return}put({id:'todo-'+Date.now(),k:'_todo',x,s:$('ts').value.trim(),dd:''});$('tx').value='';$('tx').focus();paper()};
 $('todos').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{c,t,x}=b.dataset;if(c)done(todo(c));if(x)drop(x);if(c||x){paper();return}const r=todo(t);if(r&&!r.dd&&S.mode==='idle'){choose(r);show('sea')}};
@@ -513,4 +513,22 @@ function boot(h){
       L=[...r,...mine];save();stats();if(S.mode==='idle'&&document.activeElement!==$('subj'))draw();mine.forEach(x=>{if(!x.p){x.p=1;push(x)}})},()=>{})}catch{}})()}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
-</script></body></html>
+</script><style>
+#upd{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px;background:#ffe08a;color:#06303f;font:17px Jua,sans-serif}#upd button{background:#06303f;color:#fff;font-size:16px}#upd .no{background:none;color:#06303f;padding:0 8px}
+</style>
+<script>
+{
+// 새 버전 확인: 사이트에 올라온 파일의 VER가 더 크면 업데이트 버튼을 보여 준다. 잠수 중에는 기다린다
+const VER=20270101231838,url=location.origin+location.pathname;let last=0,newer=false,later=false;
+const busy=()=>{try{return ['run','pause'].includes(JSON.parse(localStorage.getItem('dive-run'))?.mode)}catch{return false}};
+const draw=()=>{const on=newer&&!later&&!busy(),el=document.getElementById('upd');if(!on){el?.remove();return}if(el)return;
+  const d=document.createElement('div');d.id='upd';d.innerHTML='<span>새 버전이 나왔어요</span><button>업데이트</button><button class="no">나중에</button>';
+  const[b,n]=d.querySelectorAll('button');n.onclick=()=>{later=true;draw()};
+  b.onclick=async()=>{b.disabled=true;b.textContent='받는 중';try{await(await fetch(url,{cache:'reload'})).text()}catch{}location.replace(url)};
+  document.getElementById('nav').before(d)};
+const check=async()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();try{const r=await fetch(url,{cache:'no-store'});if(r.ok)newer=Number((await r.text()).match(/const VER=(\d+)/)?.[1]||0)>VER}catch{}draw()};
+setTimeout(check,1500);setInterval(()=>{draw();if(Date.now()-last>6e5)check()},5e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){later=false;check()}});
+}
+</script>
+</body></html>
