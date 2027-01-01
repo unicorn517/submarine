@@ -29,7 +29,10 @@ const join=name=>new Promise((ok,no)=>{
   const me=id(),url=`${DB}/rooms/${name.replace('dive-','')}`,hs=[];let all={},mine={},off=0,up=false,es=new EventSource(url+'.json'),beat=0;
   // 1분 넘게 소식이 없으면 내린 것으로 본다. 잠수 중이면 화면이 꺼져 있어도 끝날 때까지 태워 둔다
   const alive=v=>v&&typeof v==='object'&&(Date.now()+off-v.t<6e4||v.st==='run'&&v.end>Date.now()&&Date.now()+off-v.t<72e5);
-  const peers=()=>[{peer:me,isMe:true,kind:'viewer',presence:mine},...Object.entries(all).filter(([k,v])=>k!==me&&alive(v)).map(([k,v])=>({peer:k,isMe:false,kind:'viewer',presence:v}))];
+  // 같은 별명이 둘이면: 끝나는 시각까지 같거나 45초 넘게 소식이 없는 쪽은 나갔다 온 사람의 흔적이므로 숨긴다
+  const ghost=(k,v,l)=>l.some(([j,w])=>j!==k&&w.n===v.n&&(w.t>v.t||j===me)&&(v.end&&w.end===v.end||Date.now()+off-v.t>45e3));
+  const live=()=>{const l=Object.entries(all).filter(([k,v])=>k===me||alive(v)),q=l.filter(([k])=>k!==me);if(mine.n)q.push([me,{...mine,t:Date.now()+off}]);return q.filter(([k,v])=>k!==me&&!ghost(k,v,q))};
+  const peers=()=>[{peer:me,isMe:true,kind:'viewer',presence:mine},...live().map(([k,v])=>({peer:k,isMe:false,kind:'viewer',presence:v}))];
   const tell=()=>hs.forEach(h=>h({peers:peers()}));
   const send=()=>fetch(`${url}/${me}.json`,{method:'PUT',body:JSON.stringify({...mine,t:{'.sv':'timestamp'}})}).then(r=>{if(!r.ok)throw Error(r.status)});
   const set=(path,d,merge)=>{const ks=path.split('/').filter(Boolean);if(!ks.length){all=merge?{...all,...d}:d||{}}else{let o=all;for(const k of ks.slice(0,-1))o=o[k]??={};const k=ks.at(-1);if(d===null)delete o[k];else o[k]=merge?{...o[k],...d}:d}};
