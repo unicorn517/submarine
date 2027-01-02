@@ -142,13 +142,13 @@ window.claude={use:async n=>n==='room'&&DB?{join}:null};
 #wk div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}#wk i{border-radius:8px 8px 3px 3px;background:#5cc3cf;min-height:4px}#wk .t i{background:var(--coral)}
 .sb{margin-top:12px}.sb span{display:flex;justify-content:space-between}.sb i{display:block;height:10px;border-radius:5px;background:#5cc3cf}
 #list{list-style:none;padding:0;margin:26px 0 0}#list li{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff2e;padding:6px 0}#list b{flex:1;font-weight:600;overflow-wrap:anywhere}#list button{background:none;font-size:15px;padding:0 6px;text-decoration:underline}
-#undo{margin-top:12px}#bk{margin-top:36px;border-top:1px solid #ffffff2e;padding-top:22px;display:grid;gap:10px;max-width:60ch}#bk h3{font-size:22px}#bk div{display:flex;flex-wrap:wrap;gap:8px}#box textarea{width:100%;height:120px;border:2px solid #7fb5b8;border-radius:14px;background:#fff;color:var(--ink);padding:10px;font:13px monospace;overflow-wrap:anywhere}
+#addr{margin-top:28px;background:var(--coral);color:#2b0700}#list{margin-top:14px!important}#more{margin-top:12px}#box label{display:grid;gap:4px;font-size:15px}#undo{margin-top:12px}#bk{margin-top:36px;border-top:1px solid #ffffff2e;padding-top:22px;display:grid;gap:10px;max-width:60ch}#bk h3{font-size:22px}#bk div{display:flex;flex-wrap:wrap;gap:8px}#box textarea{width:100%;height:120px;border:2px solid #7fb5b8;border-radius:14px;background:#fff;color:var(--ink);padding:10px;font:13px monospace;overflow-wrap:anywhere}
 </style>
 <section class="band" id="shop"><div class="in"><div id="dh"><h2>잠수함 꾸미기</h2><p class="j" id="coin" style="font-size:22px"></p></div><p style="margin-top:8px">1분 집중하면 1코인. 보물상자에서도 코인이 나와요. 한정 아이템은 기간이 지나면 못 사지만, 산 건 계속 쓸 수 있어요.</p><div id="items"></div></div></section>
 
 <section class="band" id="log"><div class="in"><h2>항해 일지</h2>
  <div id="top"><div><p>오늘 집중한 시간</p><p class="big j" id="today"></p><p id="streak"></p><div id="bysub"></div></div><div><p style="margin-bottom:10px">최근 7일 (분)</p><div id="wk"></div></div></div>
- <ul id="list"></ul><button id="undo" hidden>방금 지운 기록 되돌리기</button><div id="bk"><h3>기록 백업</h3><p>생물, 코인, 공부 기록, 할 일을 코드 하나에 담아요. 메모 앱에 붙여 두면 앱을 지우거나 기기를 바꿔도 이어서 할 수 있어요.</p><div><button data-bk="out">백업 코드 만들기</button><button data-bk="in">백업 불러오기</button></div></div></div></section>
+ <button id="addr">공부 기록 직접 추가</button><ul id="list"></ul><button id="more" hidden>기록 더 보기</button><button id="undo" hidden>방금 지운 기록 되돌리기</button><div id="bk"><h3>기록 백업</h3><p>생물, 코인, 공부 기록, 할 일을 코드 하나에 담아요. 메모 앱에 붙여 두면 앱을 지우거나 기기를 바꿔도 이어서 할 수 있어요.</p><div><button data-bk="out">백업 코드 만들기</button><button data-bk="in">백업 불러오기</button></div></div></div></section>
 
 <style>
 #dex{background:#08284d}#dh,#shop #dh{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:8px}
@@ -244,7 +244,7 @@ const dayKey=t=>{const d=new Date(t-DS);return d.getFullYear()+'-'+(d.getMonth()
 const found=()=>new Set(L.flatMap(r=>r.c||[]).map(x=>x.replace('*','')));
 const norms=()=>new Set(L.flatMap(r=>r.c||[]).filter(x=>!x.endsWith('*')));
 const golds=()=>new Set(L.flatMap(r=>r.c||[]).filter(x=>x.endsWith('*')).map(x=>x.slice(0,-1)));
-const logs=()=>L.filter(r=>!r.k),own=()=>new Set(L.filter(r=>r.k).map(r=>r.k)),coins=()=>Math.max(0,L.reduce((a,r)=>a+(r.k?-(r.cost||0):r.m+(r.b||0)),0));
+const logs=()=>L.filter(r=>!r.k),own=()=>new Set(L.filter(r=>r.k).map(r=>r.k)),coins=()=>Math.max(0,L.reduce((a,r)=>a+(r.k?-(r.cost||0):(r.mn?0:r.m)+(r.b||0)),0));
 const boxes=m=>m>=90?4:m>=50?3:m>=25?2:1,WAIT=12e4;
 const ITEMS=[['p0','pil','선장',0],['p1','pil','고양이 선장',40],['p2','pil','오리 선장',60],['p3','pil','개구리 선장',90],['pk','pil','말랑 외계인',150],['c0','col','빨간 잠수함',0],['c1','col','민트 잠수함',30],['c2','col','딸기우유 잠수함',50],['c3','col','젖소 잠수함',120],['c4','col','황금 잠수함',300],['h0','hat','모자 없음',0],['h1','hat','파티 모자',25],['h2','hat','계란후라이',70],['h3','hat','왕관',200]];
 const COL={c0:['#ff6f59','#d94d3d','#ffb3a2'],c1:['#6fe0c0','#36a98d','#d2fff0'],c2:['#ffb3cf','#ea82aa','#ffe6ef'],c3:['#ffffff','#d5dbe2','#ffffff'],c4:['#ffd24a','#d99a14','#fff3b8']};
@@ -472,7 +472,7 @@ const chest=`<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M14 44q0-32 3
 const TALK=[['출발! 뒤에 뭐가 따라오는데?','저 보라색 애 이름은 꿀꺽이래','멈추면 꿀꺽이가 온다. 계속 가!','방금 폰 생각했지? 다 보여'],['집중하니까 연비가 좋네','꿀꺽이 배에서 꼬르륵 소리 들었어','나는 운전, 너는 공부. 완벽한 분업','물고기들이 너 공부하는 거 구경 중','한 줄만 더 보자. 그다음도 한 줄만','문어한테 길 물어봤는데 여덟 방향을 가리켜','여기 와이파이 안 터짐. 잘됐지?','졸리면 허리 한번 펴'],['거의 다 왔어! 상자 냄새 난다','꿀꺽이 지쳤어. 지금이 기회야','여기서 포기하면 쟤 저녁밥이야','마지막 스퍼트! 엔진 전개!']];
 const save=()=>{ls.s('dive-run',S);ls.s('dive-log',L)};
 const hm=m=>m<60?m+'분':Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'');
-const push=async r=>{if(!db)return;try{await db.doc(`data/users/${uid}/${r.id}`).set(r.k?.[0]==='_'?Object.fromEntries(Object.entries(r).filter(([k,v])=>k!=='ok'&&k!=='p'&&v!==undefined)):r.k?{id:r.id,t:r.t,m:0,k:r.k,cost:r.cost}:{id:r.id,t:r.t,m:r.m,s:r.s||'',c:r.c||[],b:r.b||0,g:r.g||[],d:r.d||'',gb:r.gb||0});r.ok=1;save()}catch{}};
+const push=async r=>{if(!db)return;try{await db.doc(`data/users/${uid}/${r.id}`).set(r.k?.[0]==='_'?Object.fromEntries(Object.entries(r).filter(([k,v])=>k!=='ok'&&k!=='p'&&v!==undefined)):r.k?{id:r.id,t:r.t,m:0,k:r.k,cost:r.cost}:{id:r.id,t:r.t,m:r.m,s:r.s||'',c:r.c||[],b:r.b||0,g:r.g||[],d:r.d||'',gb:r.gb||0,mn:r.mn||0,u:r.u||0});r.ok=1;save()}catch{}};
 
 const left=()=>S.mode==='run'||S.mode==='break'?Math.max(0,S.end-Date.now()):S.mode==='pause'?S.left:S.dur*6e4;
 const ST=[[0,8,120,143],[200,10,102,150],[1000,10,70,120],[2000,9,42,84],[4800,5,18,38]];
@@ -561,6 +561,7 @@ function paper(){
   $('tday').textContent=back?`${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}`:'오늘';$('tn').disabled=!back;
   const k=Object.entries(tot).sort((a,b)=>b[1]-a[1]);$('key').innerHTML=k.length?k.map(([s,t])=>`<span><i style="background:${pen(s,n)}"></i>${esc(s)} ${hm(Math.round(t/6e4))}</span>`).join(''):back?'이날은 기록이 없어요':'공부하면 그 시간만큼 색이 칠해져요'}
 $('tp').onclick=()=>{back++;paper()};$('tn').onclick=()=>{back=Math.max(0,back-1);paper()};
+let rows=8;
 function stats(){paper();corners();
   L.sort((a,b)=>b.t-a.t);const by={};L.forEach(r=>by[dayKey(r.t)]=(by[dayKey(r.t)]||0)+r.m);
   const tk=dayKey(Date.now());
@@ -570,7 +571,7 @@ function stats(){paper();corners();
   $('bysub').innerHTML=se.map(([s,m])=>`<div class="sb"><span><b>${esc(s)}</b>${hm(m)}</span><i style="width:${m/se[0][1]*100}%;background:${pen(s)}"></i></div>`).join('');
   const w=[6,5,4,3,2,1,0].map(day),mx=Math.max(60,...w.map(d=>by[dayKey(d)]||0));
   $('wk').innerHTML=w.map((d,i)=>{const m=by[dayKey(d)]||0;return`<div class="${i===6?'t':''}">${m||''}<i style="height:${m/mx*110}px"></i>${i===6?'오늘':'일월화수목금토'[d.getDay()]}</div>`}).join('');
-  $('list').innerHTML=logs().slice(0,8).map(r=>{const d=new Date(r.t);return`<li><span>${d.getMonth()+1}/${d.getDate()}</span><b>${esc(r.s||'그냥 공부')}</b><span>${hm(r.m)}</span><button data-d="${esc(r.id)}">지우기</button></li>`}).join('');
+  $('more').hidden=logs().length<=rows;$('list').innerHTML=logs().slice(0,rows).map(r=>{const d=new Date(r.t);return`<li><span>${d.getMonth()+1}/${d.getDate()}</span><b>${esc(r.s||'그냥 공부')}</b><span>${hm(r.m)}</span><button data-e="${esc(r.id)}">고치기</button><button data-d="${esc(r.id)}">지우기</button></li>`}).join('');
   $('undo').hidden=!gone;
   const o=own(),cn=coins();$('coin').textContent=cn.toLocaleString()+' 코인';
   const opt=slot=>slot==='wing'||slot==='tail';const tile=([k,slot,n,c,se])=>{const has=!c||o.has(k),on=S.q[slot]===k,b={pil:'p0',col:'c0',hat:'h0',[slot]:k};return`<div class="${se?'ltd':''}"><button class="see" data-i="${k}" aria-label="${n} 설명 보기">${slot==='pil'?`<span class="po">${portrait(k)}</span>`:ship(b)}<h3>${n}</h3></button><button data-k="${k}" ${on&&!opt(slot)||(!has&&cn<c)?'disabled':''} class="${on?'on':!has&&cn>=c?'can':''}">${on?(opt(slot)?'빼기':'사용 중'):has?'고르기':cn>=c?c+'코인에 사기':c+'코인 필요'}</button></div>`};
@@ -641,11 +642,11 @@ const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...
 const pipe=async(u,z)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(z)).arrayBuffer());
 async function pack(){const u=new TextEncoder().encode(JSON.stringify({v:1,L:L.map(({ok,p,...r})=>r),q:S.q,mon:S.mon||[],cg:S.cg,nick}));try{return'SUB1.'+b64(await pipe(u,new CompressionStream('deflate-raw')))}catch{return'SUB0.'+b64(u)}}
 const okId=x=>typeof x==='string'&&/^[\w-]{1,48}$/.test(x),num=(x,a,b)=>Math.min(b,Math.max(a,Number(x)||0)),str=(x,n)=>typeof x==='string'?x.slice(0,n):'';
-function clean(r){if(!r||!okId(r.id)||!(r.t>0)||r.t>Date.now()+864e5)return null;const o={id:r.id,t:Number(r.t),m:num(r.m,0,600),u:num(r.u,0,9e15)},k=r.k;
+function clean(r){if(!r||!okId(r.id)||!(r.t>0)||r.t>Date.now()+864e5)return null;const o={id:r.id,t:Number(r.t),m:num(r.m,0,900),u:num(r.u,0,9e15)},k=r.k;
   const c=(Array.isArray(r.c)?r.c:[]).filter(x=>typeof x==='string'&&A.some(a=>a[0]===x.replace('*',''))).slice(0,9);
   if(k){if(typeof k!=='string')return null;if(k[0]!=='_')return ITEMS.some(x=>x[0]===k)?{...o,m:0,k,cost:num(r.cost,0,5e3)}:null;if(!['_todo','_dd','_cfg','_hide','_crew'].includes(k))return null;
     return{...o,m:0,k,cost:k==='_crew'?-100:0,...(c.length?{c}:{}),...(r.x!==undefined?{x:str(r.x,40)}:{}),...(r.s!==undefined?{s:str(r.s,20)}:{}),...(r.dd!==undefined?{dd:str(r.dd,12)}:{}),...(k==='_dd'?{d:/^\d{4}-\d\d-\d\d$/.test(r.d)?r.d:'2027-01-01'}:{}),...(k==='_cfg'?{v:num(r.v,0,960)}:{})}}
-  return{...o,s:str(r.s,20),c,b:num(r.b,0,1e3),g:(Array.isArray(r.g)?r.g:[]).filter(Number.isFinite).slice(0,80),d:str(r.d,48),gb:r.gb?1:0}}
+  return{...o,s:str(r.s,20),c,b:num(r.b,0,1e3),g:(Array.isArray(r.g)?r.g:[]).filter(Number.isFinite).slice(0,80),d:str(r.d,48),gb:r.gb?1:0,mn:r.mn?1:0}}
 async function unpack(t){t=t.replace(/\s+/g,'');const m=t.match(/^SUB([01])\.(.+)$/);if(!m)throw 0;let u=un64(m[2]);if(m[1]==='1')u=await pipe(u,new DecompressionStream('deflate-raw'));const d=JSON.parse(new TextDecoder().decode(u));if(!Array.isArray(d.L))throw 0;return{...d,L:d.L.map(clean).filter(Boolean)}}
 let inData=null;
 const bkOut=async()=>{dlg('<h3>백업 코드</h3><p>만드는 중이에요</p>');const t=await pack();dlg('<h3>백업 코드</h3><p>복사해서 메모 앱이나 나에게 보내는 메시지에 붙여 두세요. 공부 기록이 들어 있으니 다른 사람에게는 보내지 마세요.</p><textarea id="bkt" readonly aria-label="백업 코드"></textarea><div class="f"><button class="go" data-a="bcopy">코드 복사</button><button class="lt" data-a="shut">닫기</button></div>');$('bkt').value=t};
@@ -657,6 +658,22 @@ async function bkAct(a){
     const has=own(),q=inData.q||{};for(const sl of['pil','col','hat','wing','tail']){const it=ITEMS.find(x=>x[0]===q[sl]&&x[1]===sl);if(it&&(!it[3]||has.has(it[0])))S.q={...S.q,[sl]:it[0]}}
     if(Array.isArray(inData.mon))S.mon=inData.mon.filter(x=>MO.some(m=>m[0]===x));inData=null;save();dress();stats();draw();dlg('<h3>다 가져왔어요!</h3><p>생물과 코인, 공부 기록이 합쳐졌어요.</p><button class="go" data-a="shut">좋아요</button>');for(const r of ch)await push(r)}}
 $('bk').onclick=e=>{const b=e.target.dataset.bk;if(b){view='bk';b==='out'?bkOut():bkIn()}};
+// ---------- 기록 직접 추가, 고치기
+const p2=x=>String(x).padStart(2,'0'),ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},hhmm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const segs=r=>r.g?.length?[...r.g]:[r.t-r.m*6e4,r.t];let ed=null;
+function recBox(r){ed=r||null;view='rec';const g=r?segs(r):[Date.now()-36e5,Date.now()],a=g[0],b=g.at(-1);
+  dlg(`<h3>${r?'기록 고치기':'공부 기록 추가'}</h3><p>${!r?'타이머 없이 공부한 시간을 적어요. 공부 시간에는 더해지지만 코인과 상자는 없어요.':r.mn?'직접 적은 기록이에요.':'타이머로 잰 기록은 시간을 줄이기만 할 수 있어요. 받은 생물은 그대로 남아요.'}</p><label>과목<input id="rs" maxlength="20" autocomplete="off" placeholder="예: 수학"></label><label>시작한 날<input id="rd" type="date"></label><div class="f"><label>시작<input id="ra" type="time"></label><label>끝<input id="rb" type="time"></label></div><p id="rm" style="text-align:center"></p><p id="err" role="alert"></p><div class="f"><button class="go" data-a="rsave">${r?'고치기':'추가'}</button><button class="lt" data-a="shut">닫기</button></div>`);
+  $('rs').value=r?r.s||'':S.sub;$('rd').value=ymd(a);$('ra').value=hhmm(a);$('rb').value=hhmm(b);const f=()=>{const x=recTime();$('rm').textContent=x?hm(Math.round((x[1]-x[0])/6e4)):'';$('err').textContent=''};['rd','ra','rb'].forEach(i=>$(i).oninput=f);f()}
+function recTime(){const d=$('rd').value,a=$('ra').value,b=$('rb').value;if(!d||!a||!b)return null;const s=+new Date(d+'T'+a),n=new Date(d+'T'+b);if(+n<=s)n.setDate(n.getDate()+1);return s>0?[s,+n]:null}
+function recSave(){const er=t=>{$('err').textContent=t},x=recTime();if(!x)return er('날짜와 시간을 모두 골라 주세요');const[a,b]=x,sub=$('rs').value.trim();
+  if(b>Date.now()+6e4)return er('아직 안 지난 시간이에요');if(b-a>432e5)return er('한 번에 12시간까지 적을 수 있어요');
+  let g=[a,b];if(ed&&!ed.mn){const o=segs(ed);if(hhmm(o[0])===hhmm(a)&&ymd(o[0])===ymd(a)&&hhmm(o.at(-1))===hhmm(b))g=o;else{g=[];for(let i=0;i<o.length;i+=2){const p=Math.max(a,o[i]),q=Math.min(b,o[i+1]);if(q>p)g.push(p,q)}}if(!g.length)return er('원래 공부한 시간 안에서 골라 주세요')}
+  else{const live=S.mode==='run'||S.mode==='pause'?[...S.seg,...(S.mode==='run'?[S.rs,Date.now()]:[])]:[],all=logs().filter(r=>r.id!==ed?.id).map(segs).concat([live]);
+    for(const o of all)for(let i=0;i<o.length;i+=2)if(Math.min(b,o[i+1])-Math.max(a,o[i])>6e4)return er(`이미 기록된 시간(${hhmm(o[i])}~${hhmm(o[i+1])})과 겹쳐요`)}
+  let m=0;for(let i=0;i<g.length;i+=2)m+=g[i+1]-g[i];m=Math.max(1,Math.round(m/6e4));if(ed&&!ed.mn)m=Math.min(m,ed.m);
+  const r=ed?{...ed,s:sub,g,m,t:g.at(-1),u:Date.now(),ok:0}:{id:'m'+Date.now(),t:b,m,s:sub,c:[],b:0,g,d:'',gb:0,mn:1,u:Date.now(),ok:0};
+  L=L.filter(q=>q.id!==r.id);L.push(r);save();push(r);ed=null;shut();stats();draw()}
+$('addr').onclick=()=>recBox();$('more').onclick=()=>{rows+=20;stats()};
 const goalBox=()=>{const g=goalM()||120;dlg(`<h3>오늘 목표</h3><p>하루에 얼마나 공부할까요? 다 채우면 그날 보물상자를 하나 더 받아요.</p><div class="st"><button data-g="-30" aria-label="30분 줄이기">−</button><b>${hm(g)}</b><button data-g="30" aria-label="30분 늘리기">+</button></div><button class="go" data-a="shut">좋아요</button><button class="lt" data-g="0">목표 없애기</button>`)};
 const setGoal=v=>{put({id:'cfg-goal',k:'_cfg',v});corners()};
 $('goal').onclick=()=>{view='goal';if(!goalM())setGoal(120);goalBox()};
@@ -666,7 +683,7 @@ $('box').onclick=e=>{const{g,a,rd,k}=e.target.dataset;if(k){take(k);if(S.q[ITEMS
   if(g!=null){if(g==='0'){setGoal(0);shut()}else{setGoal(Math.min(960,Math.max(30,(goalM()||120)+ +g)));goalBox()}}
   if(rd){drop(rd);corners();ddBox()}
   if(a==='dd'){const x=$('ddn').value.trim(),d=$('ddd').value;if(!d){$('err').textContent='날짜를 골라 주세요';return}put({id:'dd-'+Date.now(),k:'_dd',x:x||'디데이',d});corners();ddBox()}
-  roomAct(a);bkAct(a)};
+  roomAct(a);bkAct(a);if(a==='rsave')recSave()};
 const SWM=240,isSw=()=>!!S.sw&&(S.mode==='run'||S.mode==='pause'),swE=()=>Math.max(0,S.dur*6e4-left());
 const dive=f=>{S.sw=f==='sw';if(S.sw)f=SWM;if(f){S.od=S.od||S.dur;S.dur=f}else if(S.od){S.dur=S.od;S.od=0}$('pop').hidden=true;shown='';got=-1;S.mode='run';talkAt=0;S.id=S.rs=Date.now();S.seg=[];S.end=S.id+S.dur*6e4;save();draw();try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}};
 $('start').onclick=()=>{audio();dive(S.pomo?0:'sw')};
@@ -678,7 +695,7 @@ $('quit').onclick=()=>{if(isSw()){stopSw();return}if(!quitT){quitT=1;$('quit').t
 $('skip').onclick=()=>{audio();if(S.pomo&&!S.long)dive();else{S.long=false;S.mode='idle';save();draw()}};
 $('stop').onclick=()=>{S.mode='idle';save();draw()};
 $('card').onclick=e=>{const mo=e.target.dataset.mo;if(mo){const a=Array.isArray(S.mon)?S.mon:[];S.mon=a.includes(mo)?a.filter(x=>x!==mo):[...a,mo];save();dress();audio();blip([520,700]);return}const x=e.target.closest('[data-o]');if(x){audio();open(x);return}const fi=e.target.dataset.fin;if(fi){const r=todo(fi);if(r&&!r.dd)done(r);if(S.todo===fi){S.todo='';S.sub=''}e.target.textContent='할 일 완료!';e.target.disabled=true;stats();draw();return}const b=e.target.dataset.b;if(b==null)return;$('pop').hidden=true;show('sea');audio();if(+b){S.long=false;S.mode='break';S.end=Date.now()+b*6e4;save()}draw()};
-$('list').onclick=e=>{const id=e.target.dataset.d;if(!id)return;gone=L.find(r=>r.id===id);L=L.filter(r=>r.id!==id);save();stats();db?.doc(`data/users/${uid}/${id}`).delete().catch(()=>{})};
+$('list').onclick=e=>{const ed=e.target.dataset.e;if(ed){recBox(L.find(r=>r.id===ed));return}const id=e.target.dataset.d;if(!id)return;gone=L.find(r=>r.id===id);L=L.filter(r=>r.id!==id);save();stats();db?.doc(`data/users/${uid}/${id}`).delete().catch(()=>{})};
 $('undo').onclick=()=>{const r=gone;gone=null;if(r){r.ok=0;L.push(r);push(r)}save();stats();draw()};
 
 function boot(h){
@@ -699,7 +716,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 <script>
 {
 // 새 버전 확인: 사이트에 올라온 파일의 VER가 더 크면 업데이트 버튼을 보여 준다. 잠수 중에는 기다린다
-const VER=20270102003931,url=location.origin+location.pathname;let last=0,newer=false,later=false,top=0;
+const VER=20270102102644,url=location.origin+location.pathname;let last=0,newer=false,later=false,top=0;
 // 방금 받았는데도 예전 화면이면 저장된 사본 때문이다: 10분 동안은 다시 묻지 않는다
 const tried=()=>{try{const[v,t]=JSON.parse(localStorage.getItem('dive-upd')||'[]');return v>=top&&Date.now()-t<6e5}catch{return false}};
 const busy=()=>{try{return ['run','pause'].includes(JSON.parse(localStorage.getItem('dive-run'))?.mode)}catch{return false}};
